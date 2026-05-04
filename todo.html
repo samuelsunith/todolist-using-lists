@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+  <head></head>
+  <body>
+    <input id="input">
+    <button id="add-btn">Add</button>
+    <ul id="list"></ul>
+
+    <script>
+      let todos = [];
+      const input = document.getElementById('input');
+      const addBtn = document.getElementById('add-btn');
+      const list = document.getElementById('list');
+
+      addBtn.addEventListener('click', function() {
+        const inputValue = input.value;
+
+        if(input.value === '') {
+          return;
+        }
+        todos.push({
+          text: inputValue
+        });
+        render();
+      });
+      
+      function render() {
+        list.innerHTML = "";
+        for(let i = 0; i<todos.length; i++) {
+          const li = document.createElement("li");
+          const dltBtn = document.createElement("button");
+          const doneBtn = document.createElement("button");
+
+          li.textContent = todos[i].text;
+          dltBtn.textContent = 'Delete';
+          doneBtn.textContent = 'Done';
+
+          li.append(dltBtn);
+          li.append(doneBtn);
+          list.appendChild(li);
+          
+
+          dltBtn.addEventListener("click", function() {
+            todos.splice(i,1);
+            render();
+          });
+        }
+      }
+      
+    </script>
+  </body>
+</html> 

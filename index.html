@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+  <head></head>
+  <body>
+    <button id="btn">Click</button>
+    <p id="count">0</p>
+
+    <script>
+      const el = document.getElementById('count');
+      el.textContent = "5";
+      el = document.getElementById('btn');
+
+      /*
+        e1.textContent works because we are changing one of its properties(mutation). and e1 = document.getElementById('btn'); fails because its reassignment.
+      */
+    </script>
+  </body> 
+</html>
