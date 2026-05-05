@@ -1,19 +1,13 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <style>
-      .done-btn:active {
-        text-decoration: line-through;
-      }
-    </style>
-  </head>
+  <head></head>
   <body>
     <input id="input">
     <button id="add-btn">Add</button>
     <ul id="list"></ul>
 
     <script>
-      let todos = [];
+      let todos = JSON.parse(localStorage.getItem("todos")) || [];
       const input = document.getElementById('input');
       const addBtn = document.getElementById('add-btn');
       const list = document.getElementById('list');
@@ -24,9 +18,8 @@
         }
       });
 
-      addBtn.addEventListener('click', function() {
-        function addTodo() {
-          const inputValue = input.value;
+      function addTodo() {
+          const inputValue = input.value.trim();
   
           if(input.value === '') {
             return;
@@ -36,8 +29,10 @@
             done: false
           });
           render();
-        }
-      });
+          save();
+      }
+
+      addBtn.addEventListener('click', addTodo);
       
       function render() {
         list.innerHTML = "";
@@ -45,29 +40,58 @@
           const li = document.createElement("li");
           const dltBtn = document.createElement("button");
           const doneBtn = document.createElement("button");
+          const editBtn = document.createElement("button");
 
           li.textContent = todos[i].text;
           dltBtn.textContent = 'Delete';
           doneBtn.textContent = 'Done';
+          editBtn.textContent = "Edit";
           
 
           li.append(dltBtn);
           li.append(doneBtn);
+          li.append(editBtn);
           list.appendChild(li);
           
           dltBtn.addEventListener("click", function() {
             todos.splice(i,1);
+            save();
             render();
           });
 
           doneBtn.addEventListener("click", function() {
             todos[i].done = !todos[i].done;
+            save();
             render();
           });
-          if(todos[i].done === true) {
-            li.style.textDecoration = "line-through";
-          }
+
+          editBtn.addEventListener("click", function() {
+            const currentText = todos[i].text//we have to modify this. 
+            const newText = prompt("Edit new text: ", currentText);
+
+            if(newText === null) {
+              return;
+            }
+
+            const trimmed = newText.trim();
+            if(trimmed === "") {
+              return;
+            }
+            todos[i].text=trimmed;
+
+            if(todos[i].done === true) {
+              li.style.textDecoration = "line-through";
+            }
+
+            save();
+            render();
+          });
         }
+      }
+      render();
+
+      function save() {
+        localStorage.setItem("todos", JSON.stringify(todos));
       }
       
     </script>
