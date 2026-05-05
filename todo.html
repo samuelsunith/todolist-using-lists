@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html>
-  <head></head>
+  <head>
+    <style>
+      .done-btn:active {
+        text-decoration: line-through;
+      }
+    </style>
+  </head>
   <body>
     <input id="input">
     <button id="add-btn">Add</button>
@@ -12,16 +18,25 @@
       const addBtn = document.getElementById('add-btn');
       const list = document.getElementById('list');
 
-      addBtn.addEventListener('click', function() {
-        const inputValue = input.value;
-
-        if(input.value === '') {
-          return;
+      input.addEventListener("keydown", function(e) {
+        if(e.key === 'Enter') {
+          addTodo(); 
         }
-        todos.push({
-          text: inputValue
-        });
-        render();
+      });
+
+      addBtn.addEventListener('click', function() {
+        function addTodo() {
+          const inputValue = input.value;
+  
+          if(input.value === '') {
+            return;
+          }
+          todos.push({
+            text: inputValue,
+            done: false
+          });
+          render();
+        }
       });
       
       function render() {
@@ -34,16 +49,24 @@
           li.textContent = todos[i].text;
           dltBtn.textContent = 'Delete';
           doneBtn.textContent = 'Done';
+          
 
           li.append(dltBtn);
           li.append(doneBtn);
           list.appendChild(li);
           
-
           dltBtn.addEventListener("click", function() {
             todos.splice(i,1);
             render();
           });
+
+          doneBtn.addEventListener("click", function() {
+            todos[i].done = !todos[i].done;
+            render();
+          });
+          if(todos[i].done === true) {
+            li.style.textDecoration = "line-through";
+          }
         }
       }
       
