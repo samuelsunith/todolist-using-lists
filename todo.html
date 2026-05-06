@@ -70,13 +70,14 @@
           const dltBtn = document.createElement("button");
           const doneBtn = document.createElement("button");
           const editBtn = document.createElement("button");
+          const span = document.createElement("span");
 
-          li.textContent = todos[i].text;
           dltBtn.textContent = 'Delete';
           doneBtn.textContent = 'Done';
           editBtn.textContent = "Edit";
-          
+          span.textContent = todos[i].text;
 
+          li.append(span);
           li.append(dltBtn);
           li.append(doneBtn);
           li.append(editBtn);
