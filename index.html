@@ -2,17 +2,135 @@
 <html>
   <head></head>
   <body>
-    <button id="btn">Click</button>
-    <p id="count">0</p>
+    <input id="input">
+    <button id="add-btn">Add</button><br></br>
+    <button id="render-all">All</button>
+    <button id="render-done">Done</button>
+    <button id="render-undone">Not Done</button>
+    <ul id="list"></ul>
 
     <script>
-      const el = document.getElementById('count');
-      el.textContent = "5";
-      el = document.getElementById('btn');
+      let todos = JSON.parse(localStorage.getItem("todos")) || [];
+      const input = document.getElementById('input');
+      const addBtn = document.getElementById('add-btn');
+      const list = document.getElementById('list');
 
-      /*
-        e1.textContent works because we are changing one of its properties(mutation). and e1 = document.getElementById('btn'); fails because its reassignment.
-      */
+      let filter = "All";
+
+      input.addEventListener("keydown", function(e) {
+        if(e.key === 'Enter') {
+          addTodo(); 
+        }
+      });
+
+      function addTodo() {
+          const inputValue = input.value.trim();
+  
+          if(input.value === '') {
+            return;
+          }
+          todos.push({
+            text: inputValue,
+            done: false
+          });
+          input.value = '';
+          render();
+          save();
+      }
+
+      addBtn.addEventListener('click', addTodo);
+
+      const renderAll = document.getElementById('render-all');
+      const renderDone = document.getElementById('render-done');
+      const renderUndone = document.getElementById('render-undone');
+
+      renderAll.addEventListener("click", function() {
+        filter = "all";
+        render();
+      });
+      renderDone.addEventListener("click", function() {
+        filter = "done";
+        render();
+      });
+      renderUndone.addEventListener("click", function() {
+        filter = "undone";
+        render();
+      });
+      
+      function render() {
+        list.innerHTML = "";
+        for(let i = 0; i<todos.length; i++) {
+          if(filter === 'done' && todos[i].done === false) {
+            continue;
+          }
+          if(filter === 'undone' && todos[i].done === true) {
+            continue;
+          }
+          const li = document.createElement("li");
+          const dltBtn = document.createElement("button");
+          const doneBtn = document.createElement("button");
+          const editBtn = document.createElement("button");
+          const span = document.createElement("span");
+
+          dltBtn.textContent = 'Delete';
+          doneBtn.textContent = 'Done';
+          editBtn.textContent = "Edit";
+          span.textContent = todos[i].text;
+
+          li.append(span);
+          li.append(dltBtn);
+          li.append(doneBtn);
+          li.append(editBtn);
+          list.appendChild(li);
+          
+          dltBtn.addEventListener("click", function() {
+            todos.splice(i,1);
+            save();
+            render();
+          });
+
+          doneBtn.addEventListener("click", function() {
+            todos[i].done = !todos[i].done;
+            save();
+            render();
+          });
+
+          if(todos[i].done === true) {
+              li.style.textDecoration = "line-through";
+          }
+
+          editBtn.addEventListener("click", function() {
+            const currentText = todos[i].text//we have to modify this. 
+            const newText = prompt("Edit new text: ", currentText);
+
+            if(newText === null) {
+              return;
+            }
+
+            const trimmed = newText.trim();
+            if(trimmed === "") {
+              return;
+            }
+            todos[i].text=trimmed;
+
+            save();
+            render();
+          });
+
+          /* this makes infinite recursion since placing render() inside render()
+          if(filter === 'all') {
+            render();
+          }
+            */
+          
+        }
+      }
+      render();
+
+      function save() {
+        localStorage.setItem("todos", JSON.stringify(todos));
+      }
+      
     </script>
-  </body> 
-</html>
+  </body>
+</html> 
