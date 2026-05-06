@@ -3,7 +3,10 @@
   <head></head>
   <body>
     <input id="input">
-    <button id="add-btn">Add</button>
+    <button id="add-btn">Add</button><br></br>
+    <button id="render-all">All</button>
+    <button id="render-done">Done</button>
+    <button id="render-undone">Not Done</button>
     <ul id="list"></ul>
 
     <script>
@@ -11,6 +14,8 @@
       const input = document.getElementById('input');
       const addBtn = document.getElementById('add-btn');
       const list = document.getElementById('list');
+
+      let filter = "All";
 
       input.addEventListener("keydown", function(e) {
         if(e.key === 'Enter') {
@@ -28,15 +33,39 @@
             text: inputValue,
             done: false
           });
+          input.value = '';
           render();
           save();
       }
 
       addBtn.addEventListener('click', addTodo);
+
+      const renderAll = document.getElementById('render-all');
+      const renderDone = document.getElementById('render-done');
+      const renderUndone = document.getElementById('render-undone');
+
+      renderAll.addEventListener("click", function() {
+        filter = "all";
+        render();
+      });
+      renderDone.addEventListener("click", function() {
+        filter = "done";
+        render();
+      });
+      renderUndone.addEventListener("click", function() {
+        filter = "undone";
+        render();
+      });
       
       function render() {
         list.innerHTML = "";
         for(let i = 0; i<todos.length; i++) {
+          if(filter === 'done' && todos[i].done === false) {
+            continue;
+          }
+          if(filter === 'undone' && todos[i].done === true) {
+            continue;
+          }
           const li = document.createElement("li");
           const dltBtn = document.createElement("button");
           const doneBtn = document.createElement("button");
@@ -65,6 +94,10 @@
             render();
           });
 
+          if(todos[i].done === true) {
+              li.style.textDecoration = "line-through";
+          }
+
           editBtn.addEventListener("click", function() {
             const currentText = todos[i].text//we have to modify this. 
             const newText = prompt("Edit new text: ", currentText);
@@ -79,13 +112,16 @@
             }
             todos[i].text=trimmed;
 
-            if(todos[i].done === true) {
-              li.style.textDecoration = "line-through";
-            }
-
             save();
             render();
           });
+
+          /* this makes infinite recursion since placing render() inside render()
+          if(filter === 'all') {
+            render();
+          }
+            */
+          
         }
       }
       render();
